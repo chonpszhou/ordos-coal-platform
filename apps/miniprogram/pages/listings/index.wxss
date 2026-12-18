@@ -1,0 +1,15 @@
+.intro { margin: 30rpx 4rpx 22rpx; }
+.intro::before { display: block; width: 54rpx; height: 8rpx; margin-bottom: 16rpx; border-radius: 99rpx; background: #b7cc70; content: ""; }
+.intro .muted { margin-top: 8rpx; }
+.filters { display: flex; gap: 12rpx; margin-bottom: 20rpx; }
+.filter { padding: 12rpx 22rpx; border: 1rpx solid #e1e9e2; border-radius: 999rpx; color: #66736a; background: rgba(255,255,255,.72); font-size: 21rpx; transition: all .2s ease; }
+.filter.active { color: #fff; background: #167552; box-shadow: 0 8rpx 16rpx rgba(22,117,82,.16); }
+.listing-title { color: #1d3027; font-size: 29rpx; font-weight: 720; }
+.coal-name { margin: 20rpx 0 16rpx; color: #40534a; font-size: 26rpx; }
+.listing-meta { display: flex; justify-content: space-between; color: #78857d; font-size: 22rpx; }
+.price-line { margin: 20rpx 0 12rpx; color: #0f6045; font-size: 31rpx; font-weight: 780; }
+.tip { padding: 18rpx 8rpx; color: #8a6b37; font-size: 21rpx; line-height: 1.6; }
+.publish-button,.submit-button{margin:12rpx 0;background:linear-gradient(135deg,#1b8965,#0f6248);color:#fff;border-radius:16rpx;font-size:27rpx}
+.publish-form{margin:14rpx 0;padding:26rpx}
+.form-field,.form-input{margin-top:16rpx;padding:18rpx 16rpx;border:1rpx solid #e1e9e3;border-radius:14rpx;background:#fbfdfb;font-size:25rpx;color:#40534a}
+.form-error{margin-top:12rpx;color:#b55c4e;font-size:24rpx}

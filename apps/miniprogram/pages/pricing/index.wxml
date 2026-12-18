@@ -1,0 +1,91 @@
+<view class="page pricing-page">
+  <view class="demo-bar"><text>{{dataStatus}}</text><text>{{asOf}}</text></view>
+  <view class="price-hero">
+    <view class="eyebrow">ORDOS · PRICE INTELLIGENCE</view>
+    <view class="hero-title">煤炭行情与定价实验室</view>
+    <view class="hero-sub">市场观察、价格对标、模型实验，一屏完成</view>
+    <view class="hero-price">{{currentValue}}<text class="price-unit"> 元/吨</text></view>
+    <view class="row hero-meta"><text>{{series[seriesIndex].spec}}</text><text>{{series[seriesIndex].basis}}</text></view>
+    <view class="hero-change {{changeClass}}">{{changeText}} <text class="change-caption">所选区间首末变化</text></view>
+  </view>
+
+  <view class="section-head"><text class="section-title">市场行情大盘</text><text class="muted">{{points.length}} 个离散观察点</text></view>
+  <view class="card">
+    <scroll-view class="series-scroll" scroll-x>
+      <view class="chip-row">
+        <view wx:for="{{series}}" wx:key="id" class="chip {{seriesIndex === index ? 'chip-active' : ''}}" data-index="{{index}}" bindtap="chooseSeries">{{item.spec}}</view>
+      </view>
+    </scroll-view>
+    <view class="chip-row period-row">
+      <view wx:for="{{periods}}" wx:key="days" class="period-chip {{periodIndex === index ? 'period-active' : ''}}" data-index="{{index}}" bindtap="choosePeriod">{{item.label}}</view>
+    </view>
+    <view class="chart-caption"><text>{{series[seriesIndex].name}}</text><text class="chart-caption-detail">{{series[seriesIndex].kind === 'range' ? '报价区间中点与高低范围' : '离散价格观察'}}</text></view>
+    <canvas canvas-id="tapeChart" class="price-chart" width="670" height="330" />
+    <view class="chart-legend"><text><i class="legend-dot actual"></i>价格观察</text><text><i class="legend-dot forecast"></i>模型路径</text><text class="muted">空白日期不插值</text></view>
+    <view class="observation-list">
+      <view class="observation-head"><text>最新来源记录</text><text>日期 / 价格 / 来源</text></view>
+      <view class="observation" wx:for="{{points}}" wx:key="date">
+        <text>{{item.displayDate}}</text>
+        <text>{{item.displayValue}} 元</text>
+        <text class="source">{{item.source_name}}</text>
+      </view>
+      <view class="empty" wx:if="{{!points.length}}">所选时间范围没有可展示的观察点</view>
+    </view>
+  </view>
+
+  <view class="section-head"><text class="section-title">报价快速对标</text><text class="muted">同序列、同口径</text></view>
+  <view class="card">
+    <view class="input-label">你的坑口报价（元/吨）</view>
+    <input class="field" type="digit" placeholder="输入矿方报价或买方目标价" value="{{quote}}" bindinput="onQuoteInput"/>
+    <view class="input-label">预计外运费（元/吨，仅单列）</view>
+    <input class="field" type="digit" placeholder="可选，不并入坑口价比较" value="{{freight}}" bindinput="onFreightInput"/>
+    <view class="quote-result" wx:if="{{quoteResult}}">
+      <view class="result-title">{{quoteResult.position}}</view>
+      <view>对最近观察区间边界差：{{quoteResult.delta}} 元/吨</view>
+      <view>报价 + 手工运费：{{quoteResult.landed}} 元/吨</view>
+      <view class="muted">仅为算术对标，不自动判断报价合理性；税费、损耗未计。</view>
+    </view>
+    <view class="cost-breakdown" wx:if="{{costBreakdown}}">
+      <view class="breakdown-title">交付成本拆解</view>
+      <view class="breakdown-row" wx:for="{{costBreakdown}}" wx:key="label">
+        <text>{{item.label}}</text><text class="breakdown-value {{item.tone}}">{{item.value}} 元/吨</text>
+      </view>
+      <view class="breakdown-note">运输、税费和交付地点必须与对标序列保持一致；此处仅计算你手工输入的运费。</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">五模型滚动回测</text>
+    <view class="section-action" bindtap="toggleModelPanel">{{showModelPanel ? '收起模型' : '展开模型'}} {{showModelPanel ? '−' : '+'}}</view>
+  </view>
+  <view class="card experiment-card">
+    <view class="control-label">预测期限</view>
+    <view class="chip-row">
+      <view wx:for="{{horizons}}" wx:key="*this" class="period-chip {{horizon === item ? 'period-active' : ''}}" data-value="{{item}}" bindtap="chooseHorizon">未来 {{item}} 日</view>
+    </view>
+    <view class="control-label">压力情景</view>
+    <view class="chip-row">
+      <view wx:for="{{shocks}}" wx:key="*this" class="period-chip {{shockIndex === index ? 'period-active' : ''}}" data-index="{{index}}" data-value="{{index === 0 ? -20 : index === 2 ? 20 : 0}}" bindtap="chooseShock">{{item}}</view>
+    </view>
+    <view class="experiment-meta">虚拟矿 A · Qnet,ar 5500 kcal/kg · 坑口含税、不含运费 · {{experiment.history.length}} 个模拟日价 · {{experiment.tests}} 个滚动测试目标日</view>
+    <view class="model-chart-label">灰线为历史序列，彩线为模型路径；点选模型查看详情</view>
+    <view wx:if="{{showModelPanel}}">
+      <canvas canvas-id="forecastChart" class="price-chart model-chart" width="670" height="330" />
+      <view class="forecast-legend"><text>历史序列</text><text>预测起点</text><text>预测路径</text><text>不确定性 P90</text></view>
+    </view>
+    <view class="model-list" wx:if="{{showModelPanel}}">
+      <view wx:for="{{modelRows}}" wx:key="name" class="model-row {{selectedModel === item.name ? 'model-selected' : ''}}" data-name="{{item.name}}" bindtap="selectModel">
+        <view class="model-mark" style="background:{{item.color}}"></view>
+        <view class="model-main"><view class="model-name">{{item.name}}</view><view class="model-detail">预测 {{item.priceLabel}} · MAE {{item.maeLabel}} · RMSE {{item.rmseLabel}}</view></view>
+        <view class="model-p90">P90<br/>{{item.p90Label}}</view>
+        <view class="model-eye" data-index="{{index}}" catchtap="toggleModel">{{visibleModels[index] ? '显示' : '隐藏'}}</view>
+      </view>
+    </view>
+    <view class="model-note">模型：前值基线、一次指数平滑、Holt 阻尼趋势、岭回归 AR(1)、非线性自回归 MLP。误差来自独立合成序列的滚动测试，不代表真实煤价表现；离线或 API 返回的实验序列均标记 synthetic。</view>
+  </view>
+  <view class="card warning">
+    <view class="warning-title">数据与使用边界</view>
+    <view class="warning-copy">{{note}}</view>
+    <view class="warning-copy">坑口、站台、到厂、港口价格分别建序列；不直接混价。市场快照来源的批量展示、再分发及模型训练许可需另行确认。模型只辅助判断，不构成交易报价建议。</view>
+  </view>
+</view>

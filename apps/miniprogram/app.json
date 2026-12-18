@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/overview/index",
+    "pages/listings/index",
+    "pages/sessions/index",
+    "pages/pricing/index",
+    "pages/report/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "鄂尔多斯煤链",
+    "navigationBarBackgroundColor": "#102a22",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#eef3ef"
+  },
+  "tabBar": {
+    "color": "#8a958e",
+    "selectedColor": "#167a5b",
+    "backgroundColor": "#fbfcfa",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/overview/index", "text": "总览" },
+      { "pagePath": "pages/listings/index", "text": "供需" },
+      { "pagePath": "pages/sessions/index", "text": "交易" },
+      { "pagePath": "pages/pricing/index", "text": "定价" },
+      { "pagePath": "pages/report/index", "text": "复盘" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

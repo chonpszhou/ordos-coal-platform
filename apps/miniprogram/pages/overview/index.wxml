@@ -1,0 +1,108 @@
+<view class="page">
+  <view class="demo-bar">
+    <text>{{demoMode ? '演示样例 · 非实时行情' : dataStatusLabel}}</text>
+    <text>{{updatedAt}}</text>
+  </view>
+  <view class="card role-card">
+    <view class="role-heading">
+      <view><view class="role-title">竞赛演示身份</view><view class="muted">{{actor.label}} · {{actor.org_id}}</view></view>
+      <picker range="{{actorOptions}}" value="{{actorIndex}}" bindchange="chooseActor"><view class="role-switch">切换身份 ›</view></picker>
+    </view>
+    <view class="demo-auth-notice">{{demoAuthNotice}}</view>
+  </view>
+
+  <view class="hero">
+    <view class="hero-kicker">ORDOS · COAL NETWORK</view>
+    <view class="hero-title">鄂尔多斯煤炭<br/>产业协同工作台</view>
+    <view class="hero-sub">供需 · 交易 · 定价 · 复盘</view>
+  </view>
+
+  <view class="metrics">
+    <view class="metric-card" wx:for="{{metrics}}" wx:key="label">
+      <view class="metric">{{item.value}}<text class="metric-unit">{{item.unit}}</text></view>
+      <view class="metric-label">{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="quick-actions">
+    <view class="quick-action" data-path="/pages/listings/index" bindtap="openModule"><view class="quick-icon">↗</view><view><view class="quick-title">发布供需</view><view class="quick-sub">创建演示挂牌</view></view></view>
+    <view class="quick-action" data-path="/pages/sessions/index" bindtap="openModule"><view class="quick-icon">◇</view><view><view class="quick-title">开交易场</view><view class="quick-sub">报价与结果</view></view></view>
+    <view class="quick-action" data-path="/pages/pricing/index" bindtap="openModule"><view class="quick-icon">⌁</view><view><view class="quick-title">智能定价</view><view class="quick-sub">行情与模型</view></view></view>
+    <view class="quick-action" data-path="/pages/report/index" bindtap="openModule"><view class="quick-icon">▤</view><view><view class="quick-title">交易复盘</view><view class="quick-sub">单矿单规格</view></view></view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">区域名录与运输关系</text>
+    <text class="muted">可交互示意图 · 非导航地图</text>
+  </view>
+  <view class="card map-card">
+    <view class="row"><view class="map-title">鄂尔多斯市 · 矿区示意</view><view class="map-count">{{visibleMines.length}} 个点位</view></view>
+    <scroll-view scroll-x class="district-scroll"><view class="district-row">
+      <view wx:for="{{districts}}" wx:key="*this" class="district-chip {{districtIndex === index ? 'district-active' : ''}}" data-index="{{index}}" bindtap="chooseDistrict">{{item}}</view>
+    </view></scroll-view>
+    <view class="map">
+      <view class="map-area area-north">准格尔旗</view>
+      <view class="map-area area-center">东胜区</view>
+      <view class="map-area area-east">伊金霍洛旗</view>
+      <view class="map-area area-south">乌审旗</view>
+      <view class="map-empty" wx:if="{{!visibleMines.length}}">当前区域暂无可展示的示意点位</view>
+      <view class="mine-dot" wx:for="{{visibleMines}}" wx:key="id" data-index="{{index}}" bindtap="selectMine" style="left:{{item.x}}%;top:{{item.y}}%">
+        <view class="dot"></view><view class="map-label">{{item.name}}</view>
+      </view>
+      <view class="map-legend"><text>● 点选查看示意矿点</text></view>
+    </view>
+    <view class="selected-mine" wx:if="{{selectedMine}}">
+      <view class="selected-title">{{selectedMine.name}} <text class="selected-area">{{selectedMine.area}}</text></view>
+      <view>点位属性：{{selectedMine.trustLabel || '本机合成示意点'}}</view>
+      <view class="selected-note">不对应真实矿权位置、生产状态或可交易煤源。</view>
+    </view>
+    <view class="map-foot">地图只展示独立演示点位；这不是矿点名录、官方安全分类图或真实位置。</view>
+    <view class="directory-title">安全分类目录 · {{safetyCatalogStatus}}</view>
+    <view class="catalog-meta" wx:if="{{safetyCatalogAvailable}}">
+      <text>官方来源：{{safetyCatalogSource || '源文件未提供来源字段'}}</text>
+      <text>记录日期：{{safetyCatalogDate || '源文件未提供日期字段'}}</text>
+      <text>本目录用于安全分类参考，不构成现役矿点或可交易清单。</text>
+    </view>
+    <view class="transport-list">
+      <view class="transport-row" wx:for="{{safetyCatalogItems}}" wx:key="id">
+        <view class="directory-copy">
+          <view>{{item.name}} · {{item.district}}</view>
+          <view class="directory-source">安全分类：{{item.classification}} · 来源：{{item.source}} · 日期：{{item.recordDate}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="directory-toggle" bindtap="toggleTransport">
+      <view class="directory-title">运输关系目录 · {{transportDirectoryStatus}}</view><text class="directory-action">{{showTransport ? '收起 −' : '展开 +'}}</text>
+    </view>
+    <block wx:if="{{showTransport}}">
+    <view class="catalog-meta" wx:if="{{transportDirectoryAvailable}}">
+      <text>来源：{{transportDirectorySource || '源文件未提供来源字段'}}</text>
+      <text>记录日期：{{transportDirectoryDate || '源文件未提供日期字段'}}</text>
+      <text>目录关系不等同于实际运输路线、当前运量或在途状态。</text>
+    </view>
+    <view class="transport-list">
+      <view class="transport-row" wx:for="{{transportDirectory}}" wx:key="_key">
+        <view class="directory-copy">
+          <view>{{item.name}}</view>
+          <view class="directory-source">状态：{{item.stateLabel}} · 来源：{{item.source}} · 日期：{{item.recordDate}} · {{item.geometryLabel}}</view>
+        </view>
+      </view>
+    </view>
+    </block>
+    <view class="empty-directory" wx:if="{{!safetyCatalogAvailable}}">{{safetyCatalogStatus}}</view>
+    <view class="empty-directory" wx:if="{{!transportDirectoryAvailable}}">{{transportDirectoryStatus}}</view>
+    <view class="map-foot" wx:if="{{demoMode}}">当前运输条目为离线合成关系样例，不来自官方/物流目录。没有经核验几何数据时不绘制路线，也不推断运量或在途轨迹。</view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">业务动态</text>
+    <text class="muted">查看全部</text>
+  </view>
+  <view class="card notice" wx:for="{{notices}}" wx:key="title">
+    <view class="notice-icon">{{item.kind === '场次' ? '↗' : '!'}}</view>
+    <view class="notice-copy"><view class="notice-title">{{item.title}}</view><view class="muted">{{item.detail}}</view></view>
+    <text class="chevron">›</text>
+  </view>
+
+  <view class="footnote">价格、矿点、场次和运输信息均为模拟样例。智能分析只提供决策参考，风险提示需人工复核。</view>
+</view>

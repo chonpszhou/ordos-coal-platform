@@ -1,0 +1,27 @@
+.intro { margin: 30rpx 4rpx 22rpx; }
+.intro::before { display:block; width:54rpx; height:8rpx; margin-bottom:16rpx; border-radius:99rpx; background:#b7cc70; content:""; }
+.intro .muted { margin-top: 8rpx; }
+.publish-button,.submit-button { margin: 12rpx 0; background: linear-gradient(135deg,#1b8965,#0f6248); color: #fff; border-radius: 16rpx; font-size: 27rpx; }
+.publish-form { margin: 14rpx 0 24rpx; padding: 26rpx; }
+.form-field,.form-input { margin-top: 16rpx; padding: 18rpx 16rpx; border: 1rpx solid #e1e9e3; border-radius: 14rpx; background: #fbfdfb; font-size: 25rpx; color: #40534a; }
+.form-error { margin-top: 12rpx; color: #b55c4e; font-size: 24rpx; line-height: 1.5; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 28rpx 4rpx 14rpx; }
+.section-title { font-size: 32rpx; font-weight: 650; }
+.session-card { margin-bottom: 18rpx; padding: 25rpx; }
+.session-head,.session-footer { display: flex; justify-content: space-between; align-items: center; gap: 14rpx; }
+.session-title { flex: 1; min-width: 0; color: #25372e; font-size: 28rpx; font-weight: 720; line-height: 1.5; }
+.session-source { margin-top: 14rpx; color: #52645a; font-size: 24rpx; line-height: 1.5; }
+.session-meta { margin-top: 8rpx; color: #87928b; font-size: 21rpx; }
+.session-quantities { display: flex; gap: 12rpx; margin-top: 18rpx; }
+.session-quantities view { flex: 1; padding: 15rpx; border-radius: 14rpx; background: #f2f7f3; }
+.session-quantities text,.session-quantities b { display: block; }
+.session-quantities text { color: #89958d; font-size: 20rpx; }
+.session-quantities b { margin-top: 5rpx; color: #304b3c; font-size: 25rpx; }
+.session-prices { display: flex; flex-wrap: wrap; gap: 8rpx 18rpx; margin: 16rpx 0; color: #5b6b61; font-size: 22rpx; }
+.session-footer { padding-top: 14rpx; border-top: 1rpx solid #edf0ed; }
+.session-footer .muted { max-width: 68%; overflow-wrap: anywhere; font-size: 19rpx; }
+.readonly { color: #929c95; font-size: 20rpx; }
+.result-button { margin: 0; padding: 0 18rpx; height: 54rpx; line-height: 54rpx; border-radius: 12rpx; color: #267453; background: #edf6f0; font-size: 21rpx; }
+.result-form { margin-top: 18rpx; padding-top: 4rpx; }
+.empty { padding: 34rpx 20rpx; color: #859189; text-align: center; font-size: 24rpx; }
+.tip { padding: 18rpx 8rpx; color: #8a6b37; font-size: 21rpx; line-height: 1.6; }

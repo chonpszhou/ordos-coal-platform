@@ -1,0 +1,80 @@
+<view class="page">
+  <view class="demo-bar">
+    <text>{{demoMode ? '离线演示 · 合成场次' : '竞赛演示数据 · 非真实交易'}}</text>
+    <text>{{sessions.length}} 场</text>
+  </view>
+  <view class="intro">
+    <view class="section-title">交易场次</view>
+    <view class="muted">关联供给挂牌，逐场记录价格、数量与结果</view>
+  </view>
+  <button wx:if="{{actor.role === 'seller'}}" class="publish-button" bindtap="toggleForm">{{showForm ? '收起表单' : '＋ 创建演示场次'}}</button>
+
+  <view class="card publish-form" wx:if="{{showForm}}">
+    <view class="section-title">创建场次</view>
+    <view class="muted">只创建本地演示记录，不开启真实竞价、询价或交易。</view>
+    <picker range="{{supplyListings}}" range-key="session_label" bindchange="chooseListing">
+      <view class="form-field">关联供给：{{listingLabel}}　›</view>
+    </picker>
+    <input class="form-input" data-field="sessionName" value="{{sessionName}}" bindinput="updateField" placeholder="场次名称"/>
+    <picker range="{{methodOptions}}" bindchange="chooseMethod">
+      <view class="form-field">方式：{{methodOptions[methodIndex]}}　›</view>
+    </picker>
+    <picker mode="date" value="{{eventDate}}" bindchange="updateField" data-field="eventDate">
+      <view class="form-field">场次日期：{{eventDate}}　›</view>
+    </picker>
+    <input class="form-input" type="digit" data-field="startingPrice" value="{{startingPrice}}" bindinput="updateField" placeholder="起始价（元/吨）"/>
+    <view class="form-error" wx:if="{{formError}}">{{formError}}</view>
+    <button class="submit-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="createSession">保存模拟场次</button>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">场次记录</view>
+    <text class="muted">价格单位：元/吨 · 数量单位：吨</text>
+  </view>
+  <view class="card session-card" wx:for="{{sessions}}" wx:key="id">
+    <view class="session-head">
+      <view class="session-title">{{item.session_name}}</view>
+      <text class="pill {{item.status === 'awarded' ? '' : 'pill-warn'}}">{{item.displayStatus}}</text>
+    </view>
+    <view class="session-source">{{item.mine_name}} · {{item.spec_name}}</view>
+    <view class="session-meta">{{item.event_date}} · {{item.methodLabel}}</view>
+    <view class="session-quantities">
+      <view><text>挂牌量</text><b>{{item.listedText}}</b></view>
+      <view><text>成交量</text><b>{{item.soldText}}</b></view>
+    </view>
+    <view class="session-prices">
+      <text>起始 {{item.startPriceText}}</text>
+      <text>{{item.clearingPriceText}}</text>
+      <text>{{item.priceTypeLabel}}</text>
+    </view>
+    <view class="session-footer">
+      <text class="muted">{{item.id}} · {{item.data_status || 'synthetic'}}</text>
+      <button wx:if="{{actor.role === 'buyer' && item.status === 'open'}}" class="result-button" data-id="{{item.id}}" bindtap="openQuote">
+        {{openQuoteId === item.id ? '收起报价' : '提交报价'}}
+      </button>
+      <button wx:if="{{item.isUserSession && item.status === 'open' && actor.role === 'seller'}}" class="result-button" data-id="{{item.id}}" bindtap="openResult">
+        {{openResultId === item.id ? '收起结果' : '录入结果'}}
+      </button>
+      <text wx:else class="readonly">样例只读</text>
+    </view>
+    <view wx:if="{{openQuoteId === item.id}}" class="result-form">
+      <input class="form-input" type="digit" data-field="quoteQuantity" value="{{quoteQuantity}}" bindinput="updateField" placeholder="报价数量（吨）"/>
+      <input class="form-input" type="digit" data-field="quotePrice" value="{{quotePrice}}" bindinput="updateField" placeholder="报价（元/吨）"/>
+      <input class="form-input" data-field="quoteNote" value="{{quoteNote}}" bindinput="updateField" placeholder="备注（选填）"/>
+      <view class="form-error" wx:if="{{formError}}">{{formError}}</view>
+      <button class="submit-button" loading="{{savingQuote}}" disabled="{{savingQuote}}" data-id="{{item.id}}" bindtap="submitQuote">提交演示报价</button>
+    </view>
+    <view wx:if="{{openResultId === item.id}}" class="result-form">
+      <picker range="{{resultStatusOptions}}" value="{{resultStatusIndex}}" bindchange="chooseResultStatus">
+        <view class="form-field">结果：{{resultStatusOptions[resultStatusIndex]}}　›</view>
+      </picker>
+      <input wx:if="{{resultStatusIndex < 2}}" class="form-input" type="digit" data-field="soldQuantity" value="{{soldQuantity}}" bindinput="updateField" placeholder="成交量（吨）"/>
+      <input wx:if="{{resultStatusIndex < 2}}" class="form-input" type="digit" data-field="clearingPrice" value="{{clearingPrice}}" bindinput="updateField" placeholder="成交价（元/吨）"/>
+      <input class="form-input" data-field="evidenceNote" value="{{evidenceNote}}" bindinput="updateField" placeholder="结果依据（必填，例如凭证编号或记录来源）"/>
+      <view class="form-error" wx:if="{{resultError}}">{{resultError}}</view>
+      <button class="submit-button" loading="{{savingResult}}" disabled="{{savingResult}}" data-id="{{item.id}}" bindtap="saveResult">保存演示结果</button>
+    </view>
+  </view>
+  <view wx:if="{{!sessions.length}}" class="empty">当前没有场次。配置 API 并先发布供给挂牌后，可创建演示场次。</view>
+  <view class="tip">角色切换仅用于竞赛权限演示，不代表真实身份认证。报价和场次结果仅写入隔离的合成演示库，不会改变外部交易系统。</view>
+</view>

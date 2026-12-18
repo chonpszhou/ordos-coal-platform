@@ -1,0 +1,61 @@
+<view class="page">
+  <view class="demo-bar"><text>{{dataStatusLabel || '离线演示样例 · 虚构交易'}}</text><text>{{window}}</text></view>
+  <view class="section-head" wx:if="{{actor.role !== 'operator'}}">
+    <view><view class="section-title">交易复盘</view><view class="muted">{{mine}} · {{coal}}</view></view>
+    <text class="pill">单矿单规格</text>
+  </view>
+  <view class="filter-card" wx:if="{{actor.role !== 'operator'}}">
+    <view class="filter-caption">分析范围</view>
+    <view class="row">
+      <view><view class="filter-value">{{mine}}</view><view class="muted">矿点</view></view>
+      <view><view class="filter-value">{{coal}}</view><view class="muted">煤种/规格</view></view>
+      <view class="filter-value">多场</view>
+    </view>
+    <view class="window-presets">
+      <text class="window-chip" data-window="all" bindtap="setWindow">今年以来</text>
+      <text class="window-chip" data-window="recent" bindtap="setWindow">近 7 天</text>
+      <text class="window-chip" data-window="last" bindtap="setWindow">近 3 天</text>
+    </view>
+    <view class="muted window">当前范围：{{startDate}} 至 {{endDate}}</view>
+    <view class="sample-head">
+      <text class="filter-caption">{{demoMode ? '纳入样本（勾选场次）' : 'API 匹配场次'}}</text>
+      <text class="sample-count">{{demoMode ? '已勾选' : '查询匹配'}} {{selectedSessionIds.length}} 场 · 纳入 {{includedSessionIds.length}} 场</text>
+    </view>
+    <view class="session-option" wx:for="{{sessionOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="toggleSession">
+      <view wx:if="{{demoMode}}" class="check-box {{item.selected ? 'checked' : ''}}">{{item.selected ? '✓' : ''}}</view>
+      <view class="session-copy">
+        <view class="row"><text class="session-title">{{item.session_name}}</text><text class="session-status">{{item.displayStatus}}</text></view>
+        <view class="session-meta">{{item.event_date}} · 挂牌 {{item.listed_quantity_t || '—'}} 吨 · 成交 {{item.sold_quantity_t || 0}} 吨</view>
+        <view class="session-meta">起拍 {{item.starting_price_cny_t}} 元/吨 · 成交 {{item.clearing_price_cny_t || '—'}} 元/吨 · {{item.priceTypeLabel}}</view>
+      </view>
+    </view>
+    <view class="scope-warning">仅分析该矿点、该规格的场次。切换矿点或规格时须重新筛选，系统不会跨规格合并。</view>
+  </view>
+  <view class="report-error" wx:if="{{reportError}}">{{reportError}}</view>
+  <view class="report-stats" wx:if="{{actor.role !== 'operator'}}">
+    <view class="card stat-card" wx:for="{{stats}}" wx:key="label">
+      <view class="stat-value">{{item.value}}</view><view class="metric-label">{{item.label}}</view>
+    </view>
+  </view>
+  <view class="section-head" wx:if="{{actor.role !== 'operator'}}"><text class="section-title">描述性复盘</text><text class="muted">不推断稳定策略</text></view>
+  <view class="card insight-card" wx:if="{{actor.role !== 'operator'}}">
+    <view class="insight" wx:for="{{insights}}" wx:key="*this"><view class="bullet"></view><text>{{item}}</text></view>
+  </view>
+  <view class="section-head" wx:if="{{actor.role !== 'operator'}}"><text class="section-title">指标口径与证据</text><text class="muted">可回到场次核对</text></view>
+  <view class="card evidence-card" wx:if="{{actor.role !== 'operator'}}">
+    <view class="evidence-title">纳入场次</view>
+    <view class="evidence-line">场次 ID：{{includedSessionText}}</view>
+    <view class="evidence-title">价格与数量口径</view>
+    <view class="evidence-line">{{priceBasis}}</view>
+    <view class="evidence-line">成交率 = 纳入样本的成交量 ÷ 挂牌量合计；加权成交价 = 各成交场次成交量 × 成交价之和 ÷ 成交量合计。</view>
+    <view class="evidence-title">报告限制</view>
+    <view class="limitation" wx:for="{{limitations}}" wx:key="*this">• {{item}}</view>
+  </view>
+  <view class="card risk-card" wx:if="{{actor.role === 'operator'}}">
+    <view class="row"><view class="risk-title">需人工复核</view><text class="pill pill-warn">{{riskStatus === 'reviewed' ? '已复核' : riskStatus === 'dismissed' ? '已标记误报' : '待处理'}}</text></view>
+    <view class="risk-copy">{{risk}}</view>
+    <button class="review-button" bindtap="reviewRisk">查看证据与复核记录</button>
+    <view class="muted">提示不会自动认定违约、拒绝交易或处罚主体。</view>
+  </view>
+  <view class="footnote" wx:if="{{actor.role !== 'operator'}}">样本筛选、原始场次状态、挂牌量、成交量和价格均应与业务记录复核。样本数量有限，报告只提供决策参考。</view>
+</view>

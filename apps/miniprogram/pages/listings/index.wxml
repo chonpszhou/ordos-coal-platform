@@ -1,0 +1,34 @@
+<view class="page">
+  <view class="demo-bar"><text>{{demoMode ? '离线样例 · 虚构供需' : '竞赛隔离演示库 · 合成数据'}}</text><text>供需大厅</text></view>
+  <view class="intro">
+    <view class="section-title">供需信息</view>
+    <view class="muted">按煤种、交付条件和场次状态查找匹配机会</view>
+  </view>
+  <button wx:if="{{actor.role === 'seller'}}" class="publish-button" bindtap="toggleForm">{{showForm ? '收起表单' : '＋ 新建演示煤源'}}</button>
+  <view class="card publish-form" wx:if="{{showForm}}">
+    <view class="section-title">录入供需信息</view>
+    <view class="muted">{{demoMode ? '当前为离线模式，记录只保存在本机。' : '仅写入竞赛隔离演示库，不会发布到外部交易平台。'}}</view>
+    <picker range="{{kindOptions}}" bindchange="chooseKind"><view class="form-field">方向：{{kindOptions[kindIndex]}}　›</view></picker>
+    <picker range="{{mineOptions}}" bindchange="chooseMine"><view class="form-field">矿点：{{mineOptions[mineIndex]}}　›</view></picker>
+    <input class="form-input" type="digit" data-field="quantity" value="{{quantity}}" bindinput="updateField" placeholder="数量（吨）"/>
+    <input class="form-input" type="digit" data-field="price" value="{{price}}" bindinput="updateField" placeholder="坑口含税价格（元/吨）"/>
+    <input class="form-input" data-field="delivery" value="{{delivery}}" bindinput="updateField" placeholder="交货地点"/>
+    <view class="form-error" wx:if="{{formError}}">{{formError}}</view>
+    <button class="submit-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitListing">保存供需记录</button>
+  </view>
+  <view class="filters"><text class="filter active">全部</text><text class="filter">煤源</text><text class="filter">需求</text><text class="filter">进行中</text></view>
+  <view class="card listing" wx:for="{{listings}}" wx:key="id">
+    <view class="row">
+      <view class="listing-title">{{item.mine}}</view>
+      <text class="pill {{item.status === '进行中' ? '' : 'pill-warn'}}">{{item.status}}</text>
+    </view>
+    <view class="coal-name">{{item.coal}}</view>
+    <view class="listing-meta">
+      <text>{{item.kind}} · {{item.qty}}</text>
+      <text>{{item.time}}</text>
+    </view>
+    <view class="price-line">{{item.price}}</view>
+    <view class="muted">编号 {{item.id}} · {{item.delivery || '交货条件待确认'}} · {{item.tax || '合成样例'}}</view>
+  </view>
+  <view class="tip">角色切换仅用于竞赛权限演示，不是真实身份认证。合成挂牌保存在隔离演示库，不会发布到交易中心或触发真实交易。</view>
+</view>
