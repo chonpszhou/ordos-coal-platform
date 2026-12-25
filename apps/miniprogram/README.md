@@ -1,55 +1,61 @@
-# 微信小程序端
+# WeChat mini program
 
-这是原生微信小程序，不依赖 npm 包。覆盖区域总览、竞赛角色演示、供需记录、演示场次、报价、结果录入、行情趋势、多模型实验、单矿单规格复盘及风险人工复核。离线模式使用本机合成样例；配置 API 后，竞赛工作流写入隔离的 `contest_demo_*` 表，不写入用户录入工作区。
+A native WeChat mini program with no npm dependencies. It covers the regional overview, competition-role demo, supply and demand records, demo sessions, bidding, result entry, price trends, multi-model experiments, single-mine single-grade session review, and manual risk review.
 
-## 导入开发者工具
+In offline mode it uses synthetic local samples. Once an API is configured, the competition workflow writes to isolated `contest_demo_*` tables and never touches the user-entered workspace.
 
-1. 使用微信开发者工具导入本目录 `apps/miniprogram/`。
-2. 当前 `project.config.json` 使用 `touristappid` 作为本地演示占位值。正式调试时替换为项目方申请的小程序 AppID。
-3. 当前工程在微信开发者工具中会自动尝试连接本机 Docker API `http://127.0.0.1:8000/api/v1`，因此总览、定价、目录和竞赛演示操作会读取/写入本机隔离演示库；开发者工具项目配置已关闭本机接口的合法域名校验。真机和生产环境不会使用这个地址，必须注入已登记的 HTTPS API 域名。
+---
 
-## 答辩现场演示
+## Import into WeChat DevTools
 
-1. 先在项目根目录启动 `docker compose up -d`，确认 API 健康后，再打开本目录工程并点击“编译”，在模拟器展示总览、供需、交易、定价和复盘五个页签。
-2. 先在总览说明数据均为离线合成样例、地图为示意点位；切换“竞赛演示身份”可演示矿方、采购方及运营方的页面权限差异。
-3. 可演示的操作包括发布演示煤源、从煤源建立演示场次、采购方报价、录入场次结果，以及单矿单规格交易复盘。离线操作只保存到当前开发设备的本地存储。
-4. 在“定价”页可切换 Q4500/Q5000/Q5500 行情序列、时间范围、录入报价与手工运费，查看同序列区间对标；还可切换 1/3/7 日期限和下行/常态/上行情景，比较五种方法的预测路径、MAE、RMSE 与 P90。
-5. 总览地图支持旗区筛选、点位详情查看和运输关系目录展开/收起。当前仍是示意地图，点位不是实际矿点坐标。
-6. 如需恢复样例，清除该小程序的本地缓存后重新编译。答辩时说明离线行情与模型序列是合成实验；配置 API 后公开市场页面观察仍须标出来源和许可状态，不代表实时连续行情。
+1. Import this directory (`apps/miniprogram/`) with WeChat DevTools.
+2. The committed `project.config.json` uses `touristappid` as a local demo placeholder. Replace it with the team's own mini program AppID for real debugging.
+3. The project automatically tries to reach the local Docker API at `http://127.0.0.1:8000/api/v1`, so overview, pricing, catalog and competition-demo actions read and write the local isolated demo database. The DevTools project config has the legal-domain check disabled for that local interface. **Real devices and production never use this address** — an approved HTTPS API domain has to be injected.
 
-本机验证记录（2026-12-18）：微信开发者工具已导入此目录并在游客模式模拟器编译显示总览与供需页面；当前项目 AppID 仍为 `touristappid`。游客模式用于本机演示，不会生成评委可在微信中扫码打开的正式预览码。要生成微信预览码，需使用项目方自己的小程序 AppID，并在已登录且有该小程序开发权限的微信开发者工具中执行“预览”；不得借用其他项目的 AppID。
+---
 
-## 配置 API
+## Competition demo script
 
-在微信开发者工具项目配置 `extConfig.apiBaseUrl`（可用自定义编译配置注入），填写部署后已启用 HTTPS、有效证书并登记到小程序后台 request 合法域名的地址，地址需以 `/api/v1` 结尾，例如：
+1. Start `docker compose up -d` at the project root, confirm the API is healthy, then open this project and press **Compile**. The simulator shows five tabs: overview, listings, trading, pricing and review.
+2. On the overview, state that all data is offline synthetic samples and the map points are illustrative. Switch the **competition demo role** to show the different page permissions of seller, buyer and operator.
+3. Demonstrable actions: publish a demo coal source, open a demo session from that source, submit a buyer quote, record the session result, and review one mine / one grade. Offline actions are stored in local storage on the current device only.
+4. The **pricing** tab switches between Q4500 / Q5000 / Q5500 quote series, time ranges, manual freight and spot quotes; it also compares five forecasting methods across 1 / 3 / 7-day horizons and downside / normal / upside scenarios by MAE, RMSE and P90.
+5. The overview map supports district filtering, point detail and expanding the transport-relation catalog. It is still an illustrative map — the points are not real mine coordinates.
+6. To restore the samples, clear the mini program's local cache and compile again. In the demo, state that the offline quote and model series are synthetic experiments; once an API is configured, public market observations still have to carry source and licence status and must not be presented as real-time continuous quotes.
+
+**Local verification record (2026-12-18):** the directory was imported into WeChat DevTools and compiled in guest-mode simulator showing the overview and listings pages. The AppID is still `touristappid`. Guest mode is for local demonstration and will not produce a QR preview code for judges — that requires the team's own AppID and a DevTools session signed in with developer access to that mini program. **Do not borrow another project's AppID.**
+
+---
+
+## Configuring the API
+
+Set `extConfig.apiBaseUrl` in the DevTools project config (or inject it through a custom compile config) to an HTTPS address with a valid certificate that is registered as a request legal domain in the mini program console. The address must end with `/api/v1`, for example:
 
 ```js
 { "apiBaseUrl": "https://your-approved-domain.example/api/v1" }
 ```
 
-小程序会请求以下隔离的竞赛演示后端路径；请求使用 `X-Demo-Actor` 头，角色保存在当前设备本地：
+The mini program calls these isolated competition-demo endpoints. Requests carry an `X-Demo-Actor` header, and the role is kept in local storage on the device:
 
-- `GET /demo/listings`、`POST /demo/listings`：矿方发布供给；采购方只读浏览可供煤源
-- `GET /demo/sessions`、`POST /demo/sessions`：矿方从本组织供给挂牌建立演示场次；采购方浏览开放场次
-- `POST /demo/sessions/{id}/quotes`：采购方演示报价
-- `PATCH /demo/sessions/{id}/result`：挂牌矿方登记演示结果与依据
-- `GET /demo/reports?mine_id=...&spec_id=...&start_at=...&end_at=...`：矿方单矿单规格复盘
-- `GET /demo/risks`、`PATCH /demo/risks/{id}/review`：仅运营演示角色可查看风险并记录人工复核
-- 区域总览、地图目录及只读定价研究仍使用既有 `/overview`、`/map/points`、`/catalog/*`、`/transport/*`、`/pricing/*` 查询接口
+- `GET /demo/listings`, `POST /demo/listings` — seller publishes supply; buyer browses available sources read-only
+- `GET /demo/sessions`, `POST /demo/sessions` — seller opens a demo session from its own supply; buyer browses open sessions
+- `POST /demo/sessions/{id}/quotes` — buyer submits a demo quote
+- `PATCH /demo/sessions/{id}/result` — the listing seller records the demo result and its basis
+- `GET /demo/reports?mine_id=...&spec_id=...&start_at=...&end_at=...` — seller-side review of one mine and one grade
+- `GET /demo/risks`, `PATCH /demo/risks/{id}/review` — only the operator demo role can see risks and record a manual review
+- The regional overview, map catalog and read-only pricing research use the existing `/overview`, `/map/points`, `/catalog/*`, `/transport/*` and `/pricing/*` query endpoints
 
-角色选择仅为本机竞赛权限演示，不是微信登录、真实身份验证或生产级授权；请求头可由客户端伪造。不要将该接口暴露到公网。采购方不能访问矿方复盘，运营方不能读取供需/场次/复盘或登记交易结果。本端不包含支付或真实交易执行能力。
+Role selection is a local competition permission demo — **not** WeChat sign-in, real identity verification or production-grade authorisation; the request header can be forged by the client. **Do not expose this interface to the public internet.** Buyers cannot read seller reviews; operators cannot read listings, sessions or reviews, and cannot record results. The client contains no payment or real trade execution.
 
-供需页提供矿点、热值规格与基础煤质指标录入，价格口径当前固定为坑口价、含税、不含运费。配置 HTTPS API 后，记录保存在隔离竞赛演示 SQLite 表；离线模式保存在本机。两种模式均不向外部平台发布。
+The listings page captures the mine, calorific grade and basic quality indicators. The price basis is currently fixed as pit price, tax-inclusive, freight-exclusive. With an HTTPS API configured, records are stored in isolated competition-demo SQLite tables; in offline mode they stay on the device. **Neither mode publishes anything to an external platform.**
 
-## 产品边界
+---
 
-- 地图为示意布局，不是精确地理底图、导航或实时运输图层。
-- 地图点位、安全分类目录与运输关系分别读取。地图只展示与内置独立演示点位 ID 对应、且位置来源和 `location_precision` 明确标为模拟示意的数据；官方名录记录不会落到演示坐标上。
-- 安全分类与运输关系目录只有在对应接口返回 `available: true` 时才显示源记录、来源和日期；其他情况显示“目录源文件不可用”。安全分类目录不构成现役矿点或可交易清单。
-- 运输关系以目录列表展示。只有目录本身提供记录时才显示来源记录；离线样例单独标注为合成关系样例。缺少经核验路线几何时不绘制线路，也不推断实际铁路/公路、运量或在途轨迹。
-- 价格、矿点、场次和报告样例均为合成演示数据，带有数据时点，不代表真实行情。
-- 报告请求固定单一矿点和单一煤种/规格；按日期范围获取场次，交付、税费或运费口径不一致时不合并成交均价。
-- 交易页仅支持演示场次：静态场次只读；新建场次必须关联供给挂牌；结果录入不能超过挂牌量，“未成交”不替代正式流标原因码。
-- 报告页支持逐场勾选和日期范围预设；展示纳入场次 ID、状态、挂牌/成交数量、起拍/成交价格、价格口径及指标限制，便于人工回看证据。
-- 风险提示提供人工复核入口，不自动拒绝交易、认定违约或处罚主体。
-- 后端、数据授权、身份体系与外部平台接口均待项目方确认。
+## Product boundaries
+
+- The map is an illustrative layout — not a precise geographic basemap, navigation or live transport layer.
+- Map points, the safety classification catalog and transport relations are read from separate sources. The map only shows data whose point ID matches a built-in demo point and whose position source and `location_precision` are explicitly marked as simulated; official registry records never land on demo coordinates.
+- The safety classification and transport-relation catalogs only display the source record, source and date when the corresponding endpoint returns `available: true`; otherwise the UI says the catalog source file is unavailable. The safety catalog is **not** a live list of mines or tradable inventory.
+- Transport relations are shown as a catalog list. A source record is displayed only when the catalog itself provides one; offline samples are labelled synthetic relation samples. Without verified route geometry no line is drawn, and actual rail/road routes, volumes or in-transit traces are never inferred.
+- Price, mine, session and report samples are synthetic demo data with a data timestamp and do not represent real market quotes.
+- A report request is fixed to a single mine and a single coal grade; sessions are fetched by date range, and transaction averages are **not** merged when delivery, tax or freight bases differ.
